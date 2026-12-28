@@ -38,3 +38,39 @@ def test_create_and_read_product():
     assert detail.json()["category"] == "Essential"
 
 
+def test_unknown_category_is_rejected():
+    response = client.post(
+        "/products",
+        json={"name": "Test Hoodie", "category": "Shoes", "price": 4999},
+    )
+    assert response.status_code == 422
+
+
+def test_blank_name_and_bad_price_are_rejected():
+    blank = client.post(
+        "/products",
+        json={"name": "   ", "category": "Essential", "price": 4999},
+    )
+    assert blank.status_code == 422
+
+    bad_price = client.post(
+        "/products",
+        json={"name": "Test Hoodie", "category": "Essential", "price": 0},
+    )
+    assert bad_price.status_code == 422
+
+
+def test_filter_by_category_and_missing_product():
+    client.post(
+        "/products",
+        json={"name": "A", "category": "Essential", "price": 100},
+    )
+    client.post(
+        "/products",
+        json={"name": "B", "category": "Signature", "price": 200},
+    )
+    filtered = client.get("/products", params={"category": "Signature"})
+    assert [p["name"] for p in filtered.json()] == ["B"]
+
+    missing = client.get("/products/999")
+    assert missing.status_code == 404
