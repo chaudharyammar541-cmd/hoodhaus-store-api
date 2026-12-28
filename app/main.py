@@ -27,3 +27,8 @@ def categories():
 @app.post("/products", response_model=Product, status_code=201)
 def create_product(data: ProductCreate):
     return catalog.add_product(data)
+
+
+@app.get("/products", response_model=list[Product])
+def products(category: str | None = None):
+    return catalog.list_products(category)
