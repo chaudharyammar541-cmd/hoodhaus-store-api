@@ -32,3 +32,11 @@ def create_product(data: ProductCreate):
 @app.get("/products", response_model=list[Product])
 def products(category: str | None = None):
     return catalog.list_products(category)
+
+
+@app.get("/products/{product_id}", response_model=Product)
+def product_detail(product_id: int):
+    product = catalog.get_product(product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
