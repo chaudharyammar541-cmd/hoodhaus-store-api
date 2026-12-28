@@ -3,7 +3,7 @@ from fastapi import FastAPI, HTTPException
 from app import catalog
 from app.models import CATEGORIES, Product, ProductCreate
 
-app = FastAPI(title="HOODHAUS Store API")
+app = FastAPI(title="HOODHAUS Store API", version="0.2.0")
 
 
 @app.get("/health")
