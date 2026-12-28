@@ -1,16 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+
+from app import catalog
+from app.models import CATEGORIES, Product, ProductCreate
 
 app = FastAPI(title="HOODHAUS Store API")
-
-# The six collections from the HOODHAUS brief; products come in a later day.
-CATEGORIES = [
-    "Essential",
-    "Oversized",
-    "Heavyweight",
-    "Graphic",
-    "Zip-Up",
-    "Signature",
-]
 
 
 @app.get("/health")
@@ -29,3 +22,8 @@ def root():
 @app.get("/categories")
 def categories():
     return {"categories": CATEGORIES}
+
+
+@app.post("/products", response_model=Product, status_code=201)
+def create_product(data: ProductCreate):
+    return catalog.add_product(data)
