@@ -13,9 +13,16 @@ after the Expense Tracker API.
 - `GET /categories` — the six HOODHAUS collections: Essential, Oversized,
   Heavyweight, Graphic, Zip-Up, and Signature
 
+- `POST /products` — add a product (name, one of the six categories,
+  price above zero)
+- `GET /products` — product list, filter with `?category=Signature`
+- `GET /products/{id}` — one product, 404 if it does not exist
+
+The product list starts empty and storage is in memory for now, so
+products reset when the app restarts. A database is a later day.
+
 ## Coming next
 
-- Product model and product list
 - One product by id
 - Cart practice flow
 - Tests for each step, then a live link
