@@ -35,3 +35,19 @@ def test_bad_update_is_rejected_and_original_kept():
     assert client.patch("/products/1", json={"price": 0}).status_code == 422
     assert client.get("/products/1").json()["category"] == "Essential"
 
+
+def test_empty_and_missing_update():
+    make_product()
+    assert client.patch("/products/1", json={}).status_code == 422
+    assert client.patch("/products/999", json={"price": 1}).status_code == 404
+
+
+def test_delete_then_it_is_gone():
+    make_product()
+    assert client.delete("/products/1").status_code == 204
+    assert client.get("/products/1").status_code == 404
+    assert client.get("/products").json() == []
+
+
+def test_delete_missing_product():
+    assert client.delete("/products/999").status_code == 404
