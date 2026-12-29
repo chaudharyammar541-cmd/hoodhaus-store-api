@@ -39,3 +39,28 @@ uvicorn app.main:app --reload
 ```
 
 Then open `http://127.0.0.1:8000/docs`.
+
+## Try update and delete
+
+These are example requests only, using a product you added yourself
+first with `POST /products`. They are not real store products or prices.
+
+Change only the price of product 1:
+
+```bash
+curl -X PATCH http://127.0.0.1:8000/products/1 \
+  -H "Content-Type: application/json" \
+  -d '{"price": 5499}'
+```
+
+Remove product 1:
+
+```bash
+curl -X DELETE http://127.0.0.1:8000/products/1
+```
+
+## Run the tests
+
+```bash
+python -m pytest
+```
