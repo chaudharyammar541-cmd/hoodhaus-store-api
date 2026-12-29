@@ -35,3 +35,28 @@ class ProductCreate(BaseModel):
 
 class Product(ProductCreate):
     id: int
+
+
+class ProductUpdate(BaseModel):
+    # Every field is optional: PATCH changes only what is sent.
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    category: str | None = None
+    price: float | None = Field(default=None, gt=0)
+    description: str | None = Field(default=None, max_length=500)
+
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        value = value.strip()
+        if not value:
+            raise ValueError("name must not be blank")
+        return value
+
+    @field_validator("category")
+    @classmethod
+    def known_category(cls, value: str | None) -> str | None:
+        if value is not None and value not in CATEGORIES:
+            raise ValueError(f"category must be one of: {', '.join(CATEGORIES)}")
+        return value
