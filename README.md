@@ -17,13 +17,17 @@ after the Expense Tracker API.
   price above zero)
 - `GET /products` — product list, filter with `?category=Signature`
 - `GET /products/{id}` — one product, 404 if it does not exist
+- `PATCH /products/{id}` — update only the fields sent (name, category,
+  price, or description); an empty update is rejected and wrong input
+  leaves the original product unchanged
+- `DELETE /products/{id}` — remove one product, 404 if it does not exist
 
 The product list starts empty and storage is in memory for now, so
-products reset when the app restarts. A database is a later day.
+products reset when the app restarts. No products or prices are invented.
+A database is a later day.
 
 ## Coming next
 
-- One product by id
 - Cart practice flow
 - Tests for each step, then a live link
 
