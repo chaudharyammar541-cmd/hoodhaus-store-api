@@ -41,3 +41,10 @@ def update_product(product_id: int, changes: dict) -> Product | None:
             return updated
     return None
 
+
+def delete_product(product_id: int) -> bool:
+    for index, product in enumerate(_products):
+        if product.id == product_id:
+            del _products[index]
+            return True
+    return False
