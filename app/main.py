@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 
 from app import catalog
-from app.models import CATEGORIES, Product, ProductCreate
+from app.models import CATEGORIES, Product, ProductCreate, ProductUpdate
 
 app = FastAPI(title="HOODHAUS Store API", version="0.2.0")
 
@@ -40,3 +40,15 @@ def product_detail(product_id: int):
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
     return product
+
+
+@app.patch("/products/{product_id}", response_model=Product)
+def update_product(product_id: int, data: ProductUpdate):
+    changes = data.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="Send at least one field to update")
+    product = catalog.update_product(product_id, changes)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
+
