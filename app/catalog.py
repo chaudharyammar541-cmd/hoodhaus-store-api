@@ -31,3 +31,13 @@ def clear() -> None:
     global _next_id
     _products.clear()
     _next_id = 1
+
+
+def update_product(product_id: int, changes: dict) -> Product | None:
+    for index, product in enumerate(_products):
+        if product.id == product_id:
+            updated = product.model_copy(update=changes)
+            _products[index] = updated
+            return updated
+    return None
+
