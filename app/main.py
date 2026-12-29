@@ -52,3 +52,9 @@ def update_product(product_id: int, data: ProductUpdate):
         raise HTTPException(status_code=404, detail="Product not found")
     return product
 
+
+@app.delete("/products/{product_id}", status_code=204)
+def delete_product(product_id: int):
+    if not catalog.delete_product(product_id):
+        raise HTTPException(status_code=404, detail="Product not found")
+    return None
