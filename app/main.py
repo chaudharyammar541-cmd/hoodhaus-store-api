@@ -78,3 +78,10 @@ def add_cart_item(data: CartItemAdd):
     if result is None:
         raise HTTPException(status_code=404, detail="Product not found")
     return result
+
+
+@app.delete("/cart/items/{product_id}", response_model=Cart)
+def remove_cart_item(product_id: int):
+    if not cart.remove_item(product_id):
+        raise HTTPException(status_code=404, detail="Cart item not found")
+    return cart.view_cart()
