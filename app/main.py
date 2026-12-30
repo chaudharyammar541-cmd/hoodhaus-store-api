@@ -1,9 +1,16 @@
 from fastapi import FastAPI, HTTPException
 
-from app import catalog
-from app.models import CATEGORIES, Product, ProductCreate, ProductUpdate
+from app import cart, catalog
+from app.models import (
+    CATEGORIES,
+    Cart,
+    CartItemAdd,
+    Product,
+    ProductCreate,
+    ProductUpdate,
+)
 
-app = FastAPI(title="HOODHAUS Store API", version="0.3.0")
+app = FastAPI(title="HOODHAUS Store API", version="0.4.0")
 
 
 @app.get("/health")
@@ -58,3 +65,8 @@ def delete_product(product_id: int):
     if not catalog.delete_product(product_id):
         raise HTTPException(status_code=404, detail="Product not found")
     return None
+
+
+@app.get("/cart", response_model=Cart)
+def view_cart():
+    return cart.view_cart()
