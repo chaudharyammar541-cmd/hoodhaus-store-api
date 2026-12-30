@@ -60,3 +60,22 @@ class ProductUpdate(BaseModel):
         if value is not None and value not in CATEGORIES:
             raise ValueError(f"category must be one of: {', '.join(CATEGORIES)}")
         return value
+
+
+class CartItemAdd(BaseModel):
+    product_id: int
+    quantity: int = Field(default=1, ge=1, le=99)
+
+
+class CartItem(BaseModel):
+    product_id: int
+    name: str
+    unit_price: float
+    quantity: int
+    line_total: float
+
+
+class Cart(BaseModel):
+    items: list[CartItem]
+    item_count: int
+    total: float
