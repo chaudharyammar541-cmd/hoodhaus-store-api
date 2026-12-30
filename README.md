@@ -26,9 +26,16 @@ The product list starts empty and storage is in memory for now, so
 products reset when the app restarts. No products or prices are invented.
 A database is a later day.
 
+- `POST /cart/items` — add a product to the practice cart; adding the
+  same one again increases its quantity
+- `GET /cart` — cart items, item count and money total
+- `DELETE /cart/items/{id}` — remove one cart line
+
+The cart is one practice cart in memory: no account, order or payment,
+and it only holds products already in the catalog.
+
 ## Coming next
 
-- Cart practice flow
 - Tests for each step, then a live link
 
 ## Run it locally
