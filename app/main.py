@@ -70,3 +70,11 @@ def delete_product(product_id: int):
 @app.get("/cart", response_model=Cart)
 def view_cart():
     return cart.view_cart()
+
+
+@app.post("/cart/items", response_model=Cart, status_code=201)
+def add_cart_item(data: CartItemAdd):
+    result = cart.add_item(data.product_id, data.quantity)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return result
