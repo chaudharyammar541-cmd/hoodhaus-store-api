@@ -95,3 +95,7 @@ def change_cart_quantity(product_id: int, data: CartItemUpdate):
         raise HTTPException(status_code=404, detail="Cart item not found")
     return result
 
+
+@app.delete("/cart", response_model=Cart)
+def clear_cart():
+    return cart.clear_cart()
