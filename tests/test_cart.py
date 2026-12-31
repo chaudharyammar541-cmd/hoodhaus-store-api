@@ -99,3 +99,28 @@ def test_change_quantity_updates_total():
     assert body["item_count"] == 5
     assert body["total"] == 1250
 
+
+def test_change_quantity_errors():
+    product = make_product()
+    client.post("/cart/items", json={"product_id": product["id"]})
+
+    zero = client.patch(f"/cart/items/{product['id']}", json={"quantity": 0})
+    assert zero.status_code == 422
+
+    missing = client.patch("/cart/items/999", json={"quantity": 2})
+    assert missing.status_code == 404
+    assert client.get("/cart").json()["item_count"] == 1
+
+
+def test_clear_cart_empties_everything():
+    first = make_product()
+    second = client.post(
+        "/products",
+        json={"name": "Second Hoodie", "category": "Oversized", "price": 300},
+    ).json()
+    client.post("/cart/items", json={"product_id": first["id"], "quantity": 2})
+    client.post("/cart/items", json={"product_id": second["id"]})
+
+    response = client.delete("/cart")
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "item_count": 0, "total": 0}
