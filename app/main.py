@@ -5,6 +5,7 @@ from app.models import (
     CATEGORIES,
     Cart,
     CartItemAdd,
+    CartItemUpdate,
     Product,
     ProductCreate,
     ProductUpdate,
@@ -85,3 +86,12 @@ def remove_cart_item(product_id: int):
     if not cart.remove_item(product_id):
         raise HTTPException(status_code=404, detail="Cart item not found")
     return cart.view_cart()
+
+
+@app.patch("/cart/items/{product_id}", response_model=Cart)
+def change_cart_quantity(product_id: int, data: CartItemUpdate):
+    result = cart.set_quantity(product_id, data.quantity)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Cart item not found")
+    return result
+
