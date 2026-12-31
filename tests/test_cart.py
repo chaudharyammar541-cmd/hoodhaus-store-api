@@ -84,3 +84,18 @@ def test_deleted_product_leaves_the_cart():
 
     body = client.get("/cart").json()
     assert body == {"items": [], "item_count": 0, "total": 0}
+
+
+def test_change_quantity_updates_total():
+    product = make_product(price=250)
+    client.post("/cart/items", json={"product_id": product["id"], "quantity": 2})
+
+    response = client.patch(
+        f"/cart/items/{product['id']}", json={"quantity": 5}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["items"][0]["quantity"] == 5
+    assert body["item_count"] == 5
+    assert body["total"] == 1250
+
