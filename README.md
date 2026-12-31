@@ -29,14 +29,19 @@ A database is a later day.
 - `POST /cart/items` — add a product to the practice cart; adding the
   same one again increases its quantity
 - `GET /cart` — cart items, item count and money total
+- `PATCH /cart/items/{id}` — set a cart line's quantity directly;
+  quantity 0 is rejected, remove the line instead
 - `DELETE /cart/items/{id}` — remove one cart line
+- `DELETE /cart` — empty the whole cart in one call
 
 The cart is one practice cart in memory: no account, order or payment,
 and it only holds products already in the catalog.
 
 ## Coming next
 
-- Tests for each step, then a live link
+- Save products and cart in a database, then a live link
+
+22 tests pass with `python -m pytest`.
 
 ## Run it locally
 
