@@ -79,3 +79,8 @@ class Cart(BaseModel):
     items: list[CartItem]
     item_count: int
     total: float
+
+
+class CartItemUpdate(BaseModel):
+    # Zero is rejected: removing the line is how an item leaves the cart.
+    quantity: int = Field(ge=1, le=99)
