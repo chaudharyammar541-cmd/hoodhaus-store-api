@@ -20,6 +20,11 @@ def set_quantity(product_id: int, quantity: int) -> Cart | None:
     return view_cart()
 
 
+def clear_cart() -> Cart:
+    _quantities.clear()
+    return view_cart()
+
+
 def remove_item(product_id: int) -> bool:
     if product_id not in _quantities:
         return False
