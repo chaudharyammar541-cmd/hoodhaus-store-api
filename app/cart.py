@@ -13,6 +13,13 @@ def add_item(product_id: int, quantity: int) -> Cart | None:
     return view_cart()
 
 
+def set_quantity(product_id: int, quantity: int) -> Cart | None:
+    if product_id not in _quantities:
+        return None
+    _quantities[product_id] = quantity
+    return view_cart()
+
+
 def remove_item(product_id: int) -> bool:
     if product_id not in _quantities:
         return False
