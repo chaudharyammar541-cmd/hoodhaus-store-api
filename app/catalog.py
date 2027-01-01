@@ -1,50 +1,76 @@
+from sqlalchemy import delete, inspect, select, text
+
+from app.database import SessionLocal, engine, init_db
+from app.db_models import ProductRow
 from app.models import Product, ProductCreate
 
-# In-memory for now; a database comes in a later day. Starts empty on
-# purpose, so no product or price is invented.
-_products: list[Product] = []
-_next_id = 1
+# Products now live in the database, so they survive an app restart.
+# The list still starts empty: no product or price is invented.
+init_db()
+
+
+def _to_product(row: ProductRow) -> Product:
+    return Product(
+        id=row.id,
+        name=row.name,
+        category=row.category,
+        price=row.price,
+        description=row.description,
+    )
 
 
 def add_product(data: ProductCreate) -> Product:
-    global _next_id
-    product = Product(id=_next_id, **data.model_dump())
-    _next_id += 1
-    _products.append(product)
-    return product
+    with SessionLocal() as session:
+        row = ProductRow(**data.model_dump())
+        session.add(row)
+        session.commit()
+        session.refresh(row)
+        return _to_product(row)
 
 
 def list_products(category: str | None = None) -> list[Product]:
-    if category is None:
-        return list(_products)
-    return [p for p in _products if p.category == category]
+    with SessionLocal() as session:
+        query = select(ProductRow).order_by(ProductRow.id)
+        if category is not None:
+            query = query.where(ProductRow.category == category)
+        return [_to_product(row) for row in session.scalars(query)]
 
 
 def get_product(product_id: int) -> Product | None:
-    for product in _products:
-        if product.id == product_id:
-            return product
-    return None
-
-
-def clear() -> None:
-    global _next_id
-    _products.clear()
-    _next_id = 1
+    with SessionLocal() as session:
+        row = session.get(ProductRow, product_id)
+        return _to_product(row) if row is not None else None
 
 
 def update_product(product_id: int, changes: dict) -> Product | None:
-    for index, product in enumerate(_products):
-        if product.id == product_id:
-            updated = product.model_copy(update=changes)
-            _products[index] = updated
-            return updated
-    return None
+    with SessionLocal() as session:
+        row = session.get(ProductRow, product_id)
+        if row is None:
+            return None
+        for field, value in changes.items():
+            setattr(row, field, value)
+        session.commit()
+        session.refresh(row)
+        return _to_product(row)
 
 
 def delete_product(product_id: int) -> bool:
-    for index, product in enumerate(_products):
-        if product.id == product_id:
-            del _products[index]
-            return True
-    return False
+    with SessionLocal() as session:
+        row = session.get(ProductRow, product_id)
+        if row is None:
+            return False
+        session.delete(row)
+        session.commit()
+        return True
+
+
+def clear() -> None:
+    # Test helper: empty the table and restart ids from 1.
+    with SessionLocal() as session:
+        session.execute(delete(ProductRow))
+        session.commit()
+    if engine.dialect.name == "sqlite" and inspect(engine).has_table("sqlite_sequence"):
+        with engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM sqlite_sequence WHERE name='products'")
+            )
