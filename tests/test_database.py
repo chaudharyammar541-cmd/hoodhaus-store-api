@@ -31,3 +31,16 @@ def test_product_survives_restart():
     detail = client.get(f"/products/{created.json()['id']}")
     assert detail.json()["price"] == 6500
 
+
+def test_update_and_delete_hit_the_database():
+    product = client.post(
+        "/products",
+        json={"name": "Test Hoodie", "category": "Essential", "price": 100},
+    ).json()
+
+    updated = client.patch(f"/products/{product['id']}", json={"price": 150})
+    assert updated.json()["price"] == 150
+    assert catalog.get_product(product["id"]).price == 150
+
+    assert client.delete(f"/products/{product['id']}").status_code == 204
+    assert catalog.get_product(product["id"]) is None
