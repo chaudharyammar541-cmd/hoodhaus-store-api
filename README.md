@@ -22,9 +22,9 @@ after the Expense Tracker API.
   leaves the original product unchanged
 - `DELETE /products/{id}` — remove one product, 404 if it does not exist
 
-The product list starts empty and storage is in memory for now, so
-products reset when the app restarts. No products or prices are invented.
-A database is a later day.
+Products are saved in a real database (SQLite file by default, set
+`DATABASE_URL` for Postgres later), so they survive an app restart.
+The list still starts empty. No products or prices are invented.
 
 - `POST /cart/items` — add a product to the practice cart; adding the
   same one again increases its quantity
@@ -39,9 +39,9 @@ and it only holds products already in the catalog.
 
 ## Coming next
 
-- Save products and cart in a database, then a live link
+- Save the cart in the database too, then a live link
 
-22 tests pass with `python -m pytest`.
+24 tests pass with `python -m pytest`.
 
 ## Run it locally
 
