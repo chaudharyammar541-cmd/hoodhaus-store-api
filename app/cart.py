@@ -1,54 +1,85 @@
+from sqlalchemy import delete, select
+
 from app import catalog
+from app.database import SessionLocal, init_db
+from app.db_models import CartItemRow
 from app.models import Cart, CartItem
 
-# One practice cart in memory. No account, order or payment yet, and it
-# only ever holds products that already exist in the catalog.
-_quantities: dict[int, int] = {}
+# One practice cart, saved in the database so it survives a restart.
+# No account, order or payment yet.
 
 
 def add_item(product_id: int, quantity: int) -> Cart | None:
     if catalog.get_product(product_id) is None:
         return None
-    _quantities[product_id] = _quantities.get(product_id, 0) + quantity
+    init_db()
+    with SessionLocal() as session:
+        row = session.scalar(
+            select(CartItemRow).where(CartItemRow.product_id == product_id)
+        )
+        if row is None:
+            session.add(CartItemRow(product_id=product_id, quantity=quantity))
+        else:
+            row.quantity += quantity
+        session.commit()
     return view_cart()
 
 
 def set_quantity(product_id: int, quantity: int) -> Cart | None:
-    if product_id not in _quantities:
-        return None
-    _quantities[product_id] = quantity
+    init_db()
+    with SessionLocal() as session:
+        row = session.scalar(
+            select(CartItemRow).where(CartItemRow.product_id == product_id)
+        )
+        if row is None:
+            return None
+        row.quantity = quantity
+        session.commit()
     return view_cart()
 
 
 def clear_cart() -> Cart:
-    _quantities.clear()
+    init_db()
+    with SessionLocal() as session:
+        session.execute(delete(CartItemRow))
+        session.commit()
     return view_cart()
 
 
 def remove_item(product_id: int) -> bool:
-    if product_id not in _quantities:
-        return False
-    del _quantities[product_id]
+    init_db()
+    with SessionLocal() as session:
+        row = session.scalar(
+            select(CartItemRow).where(CartItemRow.product_id == product_id)
+        )
+        if row is None:
+            return False
+        session.delete(row)
+        session.commit()
     return True
 
 
 def view_cart() -> Cart:
+    init_db()
     items = []
-    for product_id, quantity in list(_quantities.items()):
-        product = catalog.get_product(product_id)
-        if product is None:
-            # The product was deleted, so its cart line goes too.
-            del _quantities[product_id]
-            continue
-        items.append(
-            CartItem(
-                product_id=product.id,
-                name=product.name,
-                unit_price=product.price,
-                quantity=quantity,
-                line_total=round(product.price * quantity, 2),
+    with SessionLocal() as session:
+        rows = session.scalars(select(CartItemRow).order_by(CartItemRow.id)).all()
+        for row in rows:
+            product = catalog.get_product(row.product_id)
+            if product is None:
+                # The product was deleted, so its cart line goes too.
+                session.delete(row)
+                continue
+            items.append(
+                CartItem(
+                    product_id=product.id,
+                    name=product.name,
+                    unit_price=product.price,
+                    quantity=row.quantity,
+                    line_total=round(product.price * row.quantity, 2),
+                )
             )
-        )
+        session.commit()
     return Cart(
         items=items,
         item_count=sum(item.quantity for item in items),
@@ -57,4 +88,4 @@ def view_cart() -> Cart:
 
 
 def clear() -> None:
-    _quantities.clear()
+    clear_cart()
