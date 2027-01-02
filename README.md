@@ -34,8 +34,9 @@ The list still starts empty. No products or prices are invented.
 - `DELETE /cart/items/{id}` — remove one cart line
 - `DELETE /cart` — empty the whole cart in one call
 
-The cart is one practice cart in memory: no account, order or payment,
-and it only holds products already in the catalog.
+The cart is one practice cart saved in the database, linked to the
+products table, so it also survives an app restart. No account, order
+or payment, and it only holds products already in the catalog.
 
 ## Coming next
 
