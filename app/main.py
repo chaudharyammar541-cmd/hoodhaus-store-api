@@ -11,7 +11,7 @@ from app.models import (
     ProductUpdate,
 )
 
-app = FastAPI(title="HOODHAUS Store API", version="0.6.0")
+app = FastAPI(title="HOODHAUS Store API", version="0.7.0")
 
 
 @app.get("/health")
