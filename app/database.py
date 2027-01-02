@@ -3,7 +3,7 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-# SQLite file by default, so products survive an app restart.
+# SQLite file by default, so products and cart survive an app restart.
 # DATABASE_URL can point at Postgres later without code changes.
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./hoodhaus.db")
 
