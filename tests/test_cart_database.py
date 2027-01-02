@@ -41,3 +41,12 @@ def test_quantity_change_and_clear_hit_database():
     engine.dispose()
     init_db()
     assert client.get("/cart").json()["item_count"] == 0
+
+
+def test_remove_line_hits_database():
+    product = make_product()
+    client.post("/cart/items", json={"product_id": product["id"], "quantity": 1})
+    client.delete(f"/cart/items/{product['id']}")
+    engine.dispose()
+    init_db()
+    assert client.get("/cart").json()["item_count"] == 0
