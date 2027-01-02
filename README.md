@@ -40,9 +40,9 @@ or payment, and it only holds products already in the catalog.
 
 ## Coming next
 
-- Save the cart in the database too, then a live link
+- Put the API on a live link
 
-24 tests pass with `python -m pytest`.
+27 tests pass with `python -m pytest`.
 
 ## Run it locally
 
